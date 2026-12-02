@@ -74,4 +74,18 @@ describe("DayCell", () => {
     expect(container.querySelector(".day-cell")).toHaveClass("suit-closed");
     expect(screen.getByText("금어기")).toBeInTheDocument();
   });
+
+  it("colors public holiday date red without rendering holiday name text in cell", () => {
+    const holidayDay: DayData = {
+      ...sampleDay,
+      date: "2026-12-25",
+      day: 25,
+      holidays: ["성탄절"],
+    };
+    const { container } = render(
+      <DayCell day={holidayDay} month={12} weekday={5} selectedSpecies={null} onSelect={() => {}} />
+    );
+    expect(container.querySelector(".day-num")).toHaveClass("sun");
+    expect(screen.queryByText("성탄절")).not.toBeInTheDocument();
+  });
 });

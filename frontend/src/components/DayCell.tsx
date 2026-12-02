@@ -10,10 +10,26 @@ interface DayCellProps {
   onSelect: (day: DayData) => void;
 }
 
+const PUBLIC_HOLIDAYS = new Set([
+  "신정",
+  "설날",
+  "설날 연휴",
+  "삼일절",
+  "부처님오신날",
+  "어린이날",
+  "현충일",
+  "광복절",
+  "추석",
+  "추석 연휴",
+  "개천절",
+  "한글날",
+  "성탄절",
+]);
+
 function getBarColor(pct: number): string {
-  if (pct >= 75) return "#fb7185";
+  if (pct >= 75) return "#f87171";
   if (pct >= 40) return "#fbbf24";
-  return "#60a5fa";
+  return "#7dd3fc";
 }
 
 export function DayCell({ day, month, weekday, selectedSpecies, onSelect }: DayCellProps) {
@@ -40,7 +56,8 @@ export function DayCell({ day, month, weekday, selectedSpecies, onSelect }: DayC
     }
   }
 
-  const dayNumClass = weekday === 0 ? "sun" : weekday === 6 ? "sat" : "";
+  const isPublicHoliday = day.holidays.some((h) => PUBLIC_HOLIDAYS.has(h));
+  const dayNumClass = weekday === 0 || isPublicHoliday ? "sun" : weekday === 6 ? "sat" : "";
   const pctLabel = day.current_pct >= 98 ? "최대" : day.current_pct <= 2 ? "최소" : `${day.current_pct}%`;
 
   return (
@@ -52,13 +69,13 @@ export function DayCell({ day, month, weekday, selectedSpecies, onSelect }: DayC
             <span className="day-lunar">음 {day.lunar}</span>
           </div>
           <div className="tide-badge-wrap">
-            <MoonIcon phase={day.moon_phase} size={14} />
+            <MoonIcon phase={day.moon_phase} size={15} />
             <span>{day.tide_name}</span>
           </div>
           <div className="current-bar" title={`조류 세기 ${day.current_pct}%`}>
             <div
               className="current-bar-fill"
-              style={{ width: `${Math.max(8, day.current_pct)}%`, background: getBarColor(day.current_pct) }}
+              style={{ width: `${Math.max(12, day.current_pct)}%`, background: getBarColor(day.current_pct) }}
             />
             <span className="current-bar-label">{pctLabel}</span>
           </div>
@@ -66,10 +83,6 @@ export function DayCell({ day, month, weekday, selectedSpecies, onSelect }: DayC
 
         <div className="day-mid">
           {suitLabel && suitKind && <span className={`tag-suit ${suitKind}`}>{suitLabel}</span>}
-          {day.holidays.map((h) => (
-            <span key={h} className="tag-holiday">{h}</span>
-          ))}
-          {day.moon_event && <span className="tag-moon-evt">{day.moon_event}</span>}
           {day.closed_events.map((ce) => (
             <span
               key={`${ce.species_id}-${ce.kind}`}
@@ -85,7 +98,7 @@ export function DayCell({ day, month, weekday, selectedSpecies, onSelect }: DayC
         {day.tides.slice(0, 4).map((t) => {
           const sign = t.diff_cm === null ? "" : t.diff_cm >= 0 ? `▲${t.diff_cm}` : `▼${t.diff_cm}`;
           return (
-            <div key={t.datetime}>
+            <div key={t.datetime} className="tide-col">
               <div className={`tide-col-time ${t.type}`}>{t.time}</div>
               <div className="tide-col-lvl">({t.level_cm})</div>
               <div className={`tide-col-diff ${t.type}`}>{sign || "-"}</div>

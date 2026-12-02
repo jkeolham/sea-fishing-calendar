@@ -330,8 +330,8 @@ button, select, input {
   background: var(--surface);
   color: var(--text-main);
   border-radius: 10px;
-  padding: 8px;
-  min-height: 158px;
+  padding: 10px 8px;
+  min-height: 164px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -376,16 +376,17 @@ button, select, input {
 }
 
 .day-num {
-  font-size: 18px;
+  font-size: 20px;
   font-weight: 900;
   color: var(--navy-900);
+  line-height: 1;
 }
 
-.day-num.sun { color: #dc2626; }
+.day-num.sun { color: #e11d48; }
 .day-num.sat { color: #2563eb; }
 
 .day-lunar {
-  font-size: 10px;
+  font-size: 10.5px;
   color: var(--text-muted);
 }
 
@@ -393,23 +394,23 @@ button, select, input {
   display: flex;
   align-items: center;
   gap: 4px;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 800;
-  color: var(--navy-800);
+  color: var(--navy-900);
 }
 
 .current-bar {
   position: relative;
-  width: 52px;
-  height: 15px;
+  width: 58px;
+  height: 18px;
   background: #e2e8f0;
   border-radius: 999px;
   overflow: hidden;
   display: flex;
   align-items: center;
   justify-content: flex-end;
-  padding-right: 4px;
-  font-size: 9px;
+  padding-right: 5px;
+  font-size: 10px;
   font-weight: 800;
   color: var(--navy-900);
 }
@@ -481,29 +482,37 @@ button, select, input {
 
 .day-tides {
   border-top: 1px dashed #cbd5e1;
-  padding-top: 6px;
+  padding-top: 7px;
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 2px;
   text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.tide-col {
+  line-height: 1.28;
 }
 
 .tide-col-time {
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 800;
+  letter-spacing: -0.02em;
 }
 
 .tide-col-time.high { color: var(--high-tide); }
 .tide-col-time.low { color: var(--low-tide); }
 
 .tide-col-lvl {
-  font-size: 9px;
-  color: var(--text-muted);
+  font-size: 10.5px;
+  color: #64748b;
+  font-weight: 600;
 }
 
 .tide-col-diff {
-  font-size: 9px;
+  font-size: 11px;
   font-weight: 800;
+  letter-spacing: -0.02em;
 }
 
 .tide-col-diff.high { color: var(--high-tide); }
