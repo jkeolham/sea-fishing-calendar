@@ -72,6 +72,10 @@ describe("App integration", () => {
     render(<App />);
     await waitFor(() => expect(screen.getByText("음 10.23")).toBeInTheDocument());
 
+    const calendarSection = screen.getByRole("region", { name: "월간 조석 달력" });
+    const speciesSection = screen.getByRole("region", { name: "당월 금어기 및 금지체장 요약" });
+    expect(calendarSection.compareDocumentPosition(speciesSection) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+
     fireEvent.click(screen.getByText("음 10.23").closest("button")!);
     expect(screen.getByRole("dialog", { name: "날짜 상세 정보" })).toBeInTheDocument();
     expect(screen.getByText("들물·날물 초입")).toBeInTheDocument();

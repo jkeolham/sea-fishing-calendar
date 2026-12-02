@@ -2,6 +2,7 @@ import { useState } from "react";
 import { CalendarGrid } from "./components/CalendarGrid";
 import { CalendarHeader } from "./components/CalendarHeader";
 import { DayDetailPanel } from "./components/DayDetailPanel";
+import { SpeciesDashboard } from "./components/SpeciesDashboard";
 import { TopControlBar, type AppView } from "./components/TopControlBar";
 import { useCalendarData, useManifest } from "./hooks/useCalendarData";
 import type { DayData } from "./types/calendar";
@@ -106,12 +107,7 @@ export default function App() {
 
             {data && !loading && (
               <>
-                <CalendarHeader
-                  data={data}
-                  species={species}
-                  selectedSpeciesId={selectedSpeciesId}
-                  onToggleSpecies={toggleSpecies}
-                />
+                <CalendarHeader data={data} />
                 <CalendarGrid
                   year={data.year}
                   month={data.month}
@@ -119,6 +115,18 @@ export default function App() {
                   selectedSpecies={selectedSpecies}
                   onSelectDay={setSelectedDay}
                 />
+                <section className="species-section-panel" aria-label="당월 금어기 및 금지체장 요약">
+                  <div className="species-section-title">
+                    <span>어종별 금어기 · 금지체장 ({data.month}월 기준)</span>
+                    <span className="species-section-hint">카드를 클릭하면 달력에 적합도(◎/○)와 금어기가 표시됩니다</span>
+                  </div>
+                  <SpeciesDashboard
+                    species={species}
+                    month={data.month}
+                    selectedSpeciesId={selectedSpeciesId}
+                    onToggleSpecies={toggleSpecies}
+                  />
+                </section>
                 <footer style={{ marginTop: 14, fontSize: 11, color: "#94a3b8", display: "flex", justifyContent: "space-between", flexWrap: "wrap", gap: 8 }}>
                   <span>
                     ▲ 만조(들물 끝) · ▼ 간조(날물 끝) · 칸 안: 시각 / (조위 cm) / 직전 대비 고저차(cm) · 막대 = 월 내 상대 조류세기(%)

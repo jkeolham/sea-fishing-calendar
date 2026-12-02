@@ -1,11 +1,7 @@
-import type { CalendarMonthData, SpeciesConfig } from "../types/calendar";
-import { SpeciesDashboard } from "./SpeciesDashboard";
+import type { CalendarMonthData } from "../types/calendar";
 
 interface CalendarHeaderProps {
   data: CalendarMonthData;
-  species: SpeciesConfig[];
-  selectedSpeciesId: string | null;
-  onToggleSpecies: (id: string) => void;
 }
 
 const MONTH_EN = [
@@ -18,12 +14,7 @@ function formatDayRanges(days: number[]): string {
   return `${days.join(", ")}일`;
 }
 
-export function CalendarHeader({
-  data,
-  species,
-  selectedSpeciesId,
-  onToggleSpecies,
-}: CalendarHeaderProps) {
+export function CalendarHeader({ data }: CalendarHeaderProps) {
   return (
     <header className="cal-header-panel">
       <div className="header-left">
@@ -34,6 +25,9 @@ export function CalendarHeader({
           <span className="big-month-num">{data.month}월</span>
           <span className="big-month-en">{MONTH_EN[data.month]}</span>
         </div>
+      </div>
+
+      <div className="header-right">
         <div className="summary-badges">
           <div className="summary-pill">
             <span className="pill-tag-sari">사리</span>
@@ -50,13 +44,6 @@ export function CalendarHeader({
           </div>
         )}
       </div>
-
-      <SpeciesDashboard
-        species={species}
-        month={data.month}
-        selectedSpeciesId={selectedSpeciesId}
-        onToggleSpecies={onToggleSpecies}
-      />
     </header>
   );
 }
