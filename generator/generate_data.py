@@ -7,6 +7,7 @@ import re
 import sqlite3
 import time
 import urllib.request
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import date, timedelta
 
 from data.ports import PORTS
@@ -46,7 +47,7 @@ BADATIME_AREA_IDS: dict[str, int] = {
     "seongsan": 171,      # 성산포
 }
 
-_ROW_RE = re.compile(r'<tr[^>]*bgcolor="#ffffff"[^>]*>(.*?)</tr>', re.DOTALL | re.IGNORECASE)
+_ROW_SPLIT_RE = re.compile(r'<tr[^>]*bgcolor="#ffffff"[^>]*>', re.IGNORECASE)
 _DAY_RE = re.compile(r'<b>\s*(\d{1,2})\s*</b>|<td[^>]*>\s*(\d{1,2})\s*\(', re.DOTALL)
 _TIDE_ITEM_RE = re.compile(r'(\d{2}:\d{2})\s*\((\d+)\)\s*<font[^>]*>\s*([▲▼])')
 
@@ -54,9 +55,10 @@ _TIDE_ITEM_RE = re.compile(r'(\d{2}:\d{2})\s*\((\d+)\)\s*<font[^>]*>\s*([▲▼]
 def parse_badatime_month_html(html: str, year: int, month: int) -> dict[str, list[dict]]:
     result: dict[str, list[dict]] = {}
     _, num_days = calendar.monthrange(year, month)
-    rows = _ROW_RE.findall(html)
+    blocks = _ROW_SPLIT_RE.split(html)[1:]
     day_idx = 0
-    for row in rows:
+    for block in blocks:
+        row = block.split("</table>", 1)[0]
         if "▲" not in row and "▼" not in row:
             continue
         day_match = _DAY_RE.search(row)
@@ -181,6 +183,56 @@ class MonthTideStore:
 def generate_all(start_year: int, end_year: int, out_dir: str, db_path: str) -> None:
     os.makedirs(out_dir, exist_ok=True)
     store = MonthTideStore(db_path)
+
+    # 미캐시 (port, year, month) HTTP 조회를 병렬로 선행해 속도 개선
+    with sqlite3.connect(db_path) as conn:
+        existing = set(
+            conn.execute("SELECT port_id, year, month FROM month_tide_cache").fetchall()
+        )
+    missing_jobs: list[tuple[dict, int, int]] = []
+    for port in PORTS:
+        if (port["id"], start_year - 1, 12) not in existing:
+            missing_jobs.append((port, start_year - 1, 12))
+        for y in range(start_year, end_year + 1):
+            for m in range(1, 13):
+                if (port["id"], y, m) not in existing:
+                    missing_jobs.append((port, y, m))
+
+    def _fetch_job(job: tuple[dict, int, int]):
+        port, y, m = job
+        area_id = BADATIME_AREA_IDS.get(port["id"])
+        tides_map: dict[str, list[dict]] = {}
+        is_est = False
+        if area_id is not None and y <= 2027:
+            url = f"https://www.badatime.com/{area_id}-{y:04d}-{m:02d}-01.html"
+            try:
+                req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+                with urllib.request.urlopen(req, timeout=12) as r:
+                    html = r.read().decode("utf-8", errors="ignore")
+                tides_map = parse_badatime_month_html(html, y, m)
+            except Exception:
+                tides_map = {}
+        if not tides_map:
+            tides_map = estimate_month_tides(port, y, m)
+            is_est = True
+        return port["id"], y, m, is_est, tides_map
+
+    if missing_jobs:
+        print(f"Fetching {len(missing_jobs)} missing months...", flush=True)
+        done_cnt = 0
+        with ThreadPoolExecutor(max_workers=4) as ex:
+            futures = [ex.submit(_fetch_job, job) for job in missing_jobs]
+            with sqlite3.connect(db_path) as conn:
+                for fut in as_completed(futures):
+                    pid, y, m, is_est, tmap = fut.result()
+                    conn.execute(
+                        "INSERT OR REPLACE INTO month_tide_cache (port_id, year, month, is_estimated, payload_json) VALUES (?, ?, ?, ?, ?)",
+                        (pid, y, m, 1 if is_est else 0, json.dumps(tmap, ensure_ascii=False)),
+                    )
+                    done_cnt += 1
+                    if done_cnt % 100 == 0 or done_cnt == len(missing_jobs):
+                        conn.commit()
+                        print(f"  progress: {done_cnt}/{len(missing_jobs)}", flush=True)
 
     for port in PORTS:
         port_dir = os.path.join(out_dir, port["id"])
