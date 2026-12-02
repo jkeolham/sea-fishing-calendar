@@ -22,7 +22,8 @@ BADATIME_AREA_IDS: dict[str, int] = {
     "jeongok": 618,       # 전곡항
     "gungpyeong": 466,    # 궁평항
     "tando": 147,         # 탄도/대부도
-    "sinjindo": 124,      # 신진도
+    "sinjindo": 132,      # 신진도항(안흥신진도)
+    "anheung": 1410,      # 안흥항
     "anmyeondo": 115,     # 안면도(영목)
     "boryeong": 114,      # 대천항
     "ocheon": 116,        # 오천항
@@ -46,7 +47,11 @@ BADATIME_AREA_IDS: dict[str, int] = {
     "sokcho": 3,          # 속초
     "jeju": 67,           # 제주
     "aewol": 558,         # 애월항
+    "hallim": 77,         # 한림항
     "sinchang": 1223,     # 신창항
+    "moseulpo": 73,       # 모슬포항
+    "sagye": 1218,        # 사계항
+    "gangjeong": 509,     # 강정항
     "seogwipo": 72,       # 서귀포
     "seongsan": 71,       # 성산포
 }
@@ -135,28 +140,31 @@ class MonthTideStore:
     def __init__(self, db_path: str) -> None:
         self.db_path = db_path
         os.makedirs(os.path.dirname(db_path) or ".", exist_ok=True)
-        with sqlite3.connect(self.db_path) as conn:
-            conn.execute(
-                """
-                CREATE TABLE IF NOT EXISTS month_tide_cache (
-                    port_id TEXT NOT NULL,
-                    year INTEGER NOT NULL,
-                    month INTEGER NOT NULL,
-                    is_estimated INTEGER NOT NULL,
-                    payload_json TEXT NOT NULL,
-                    PRIMARY KEY (port_id, year, month)
-                )
-                """
+        self._conn = sqlite3.connect(self.db_path)
+        self._conn.execute(
+            """
+            CREATE TABLE IF NOT EXISTS month_tide_cache (
+                port_id TEXT NOT NULL,
+                year INTEGER NOT NULL,
+                month INTEGER NOT NULL,
+                is_estimated INTEGER NOT NULL,
+                payload_json TEXT NOT NULL,
+                PRIMARY KEY (port_id, year, month)
             )
+            """
+        )
+        self._conn.commit()
+
+    def close(self) -> None:
+        self._conn.close()
 
     def get_month_tides(self, port: dict, year: int, month: int) -> tuple[dict[str, list[dict]], bool]:
-        with sqlite3.connect(self.db_path) as conn:
-            row = conn.execute(
-                "SELECT payload_json, is_estimated FROM month_tide_cache WHERE port_id = ? AND year = ? AND month = ?",
-                (port["id"], year, month),
-            ).fetchone()
-            if row is not None:
-                return json.loads(row[0]), bool(row[1])
+        row = self._conn.execute(
+            "SELECT payload_json, is_estimated FROM month_tide_cache WHERE port_id = ? AND year = ? AND month = ?",
+            (port["id"], year, month),
+        ).fetchone()
+        if row is not None:
+            return json.loads(row[0]), bool(row[1])
 
         area_id = BADATIME_AREA_IDS.get(port["id"])
         tides_map: dict[str, list[dict]] = {}
@@ -176,11 +184,11 @@ class MonthTideStore:
             tides_map = estimate_month_tides(port, year, month)
             is_est = True
 
-        with sqlite3.connect(self.db_path) as conn:
-            conn.execute(
-                "INSERT OR REPLACE INTO month_tide_cache (port_id, year, month, is_estimated, payload_json) VALUES (?, ?, ?, ?, ?)",
-                (port["id"], year, month, 1 if is_est else 0, json.dumps(tides_map, ensure_ascii=False)),
-            )
+        self._conn.execute(
+            "INSERT OR REPLACE INTO month_tide_cache (port_id, year, month, is_estimated, payload_json) VALUES (?, ?, ?, ?, ?)",
+            (port["id"], year, month, 1 if is_est else 0, json.dumps(tides_map, ensure_ascii=False)),
+        )
+        self._conn.commit()
         return tides_map, is_est
 
 

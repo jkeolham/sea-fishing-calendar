@@ -29,7 +29,12 @@
     },
     {
       "id": "sinjindo",
-      "name": "태안(신진도)",
+      "name": "태안(신진도항)",
+      "region": "서해권"
+    },
+    {
+      "id": "anheung",
+      "name": "태안(안흥항)",
       "region": "서해권"
     },
     {
@@ -148,8 +153,28 @@
       "region": "제주권"
     },
     {
+      "id": "hallim",
+      "name": "제주(한림항)",
+      "region": "제주권"
+    },
+    {
       "id": "sinchang",
       "name": "제주(신창항)",
+      "region": "제주권"
+    },
+    {
+      "id": "moseulpo",
+      "name": "서귀포(모슬포항)",
+      "region": "제주권"
+    },
+    {
+      "id": "sagye",
+      "name": "서귀포(사계항)",
+      "region": "제주권"
+    },
+    {
+      "id": "gangjeong",
+      "name": "서귀포(강정항)",
       "region": "제주권"
     },
     {
