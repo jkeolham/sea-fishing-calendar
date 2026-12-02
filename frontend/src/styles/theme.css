@@ -332,6 +332,8 @@ button, select, input {
   border-radius: 10px;
   padding: 10px 8px;
   min-height: 164px;
+  min-width: 0;
+  overflow: hidden;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -364,6 +366,7 @@ button, select, input {
 
 .day-top {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 4px;
@@ -580,20 +583,89 @@ button, select, input {
 }
 
 @media (max-width: 768px) {
+  .container {
+    padding: 10px 6px;
+  }
+  .cal-header-panel {
+    padding: 12px 14px;
+    gap: 10px;
+  }
+  .header-left .big-month-num {
+    font-size: 34px;
+  }
+  .header-right {
+    align-items: flex-start;
+  }
   .species-mini-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
+  .weekday-row {
+    gap: 3px;
+    margin-bottom: 5px;
+  }
+  .weekday-pill {
+    font-size: 11px;
+    padding: 4px 0;
+  }
   .calendar-grid {
-    gap: 4px;
+    gap: 3px;
+  }
+  .day-cell-empty {
+    min-height: 118px;
   }
   .day-cell {
-    min-height: 92px;
-    padding: 5px;
+    min-height: 118px;
+    padding: 5px 3px;
+    border-radius: 7px;
+  }
+  .day-top {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 3px;
+  }
+  .day-num-wrap {
+    justify-content: space-between;
+    align-items: baseline;
+  }
+  .day-num {
+    font-size: 15px;
+  }
+  .day-lunar {
+    font-size: 8.5px;
+    letter-spacing: -0.04em;
+  }
+  .tide-badge-wrap {
+    font-size: 11px;
+    gap: 3px;
+    justify-content: flex-start;
+  }
+  .current-bar {
+    width: 100%;
+    height: 12px;
+    font-size: 8.5px;
+    padding-right: 3px;
+  }
+  .day-mid {
+    margin: 3px 0;
+    min-height: 0;
+  }
+  .tag-closed-start, .tag-closed-end, .tag-suit {
+    font-size: 8.5px;
+    padding: 1px 4px;
   }
   .day-tides {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: 1fr;
+    gap: 1px;
+    padding-top: 4px;
   }
-  .tide-col-lvl, .tide-col-diff, .current-bar {
+  .tide-col {
+    line-height: 1.15;
+  }
+  .tide-col-time {
+    font-size: 10px;
+    letter-spacing: -0.03em;
+  }
+  .tide-col-lvl, .tide-col-diff {
     display: none;
   }
 }
