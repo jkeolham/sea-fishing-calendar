@@ -3,7 +3,7 @@ from data.species import SPECIES, is_closed_on, TIDE_KEYS
 
 
 def test_ports_count_and_uniqueness():
-    assert 25 <= len(PORTS) <= 30
+    assert 25 <= len(PORTS) <= 40
     ids = [p["id"] for p in PORTS]
     assert len(ids) == len(set(ids))
     regions = {p["region"] for p in PORTS}

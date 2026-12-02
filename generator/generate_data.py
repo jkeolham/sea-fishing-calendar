@@ -19,6 +19,8 @@ from services.tide_calc import build_month_json
 BADATIME_AREA_IDS: dict[str, int] = {
     "incheon": 159,       # 인천
     "yeongheung": 142,    # 영흥도
+    "jeongok": 618,       # 전곡항
+    "gungpyeong": 466,    # 궁평항
     "tando": 147,         # 탄도/대부도
     "sinjindo": 124,      # 신진도
     "anmyeondo": 115,     # 안면도(영목)
@@ -42,9 +44,11 @@ BADATIME_AREA_IDS: dict[str, int] = {
     "uljin": 11,          # 후포/울진
     "gangneung": 7,       # 주문진/강릉
     "sokcho": 3,          # 속초
-    "jeju": 168,          # 제주
-    "seogwipo": 170,      # 서귀포
-    "seongsan": 171,      # 성산포
+    "jeju": 67,           # 제주
+    "aewol": 558,         # 애월항
+    "sinchang": 1223,     # 신창항
+    "seogwipo": 72,       # 서귀포
+    "seongsan": 71,       # 성산포
 }
 
 _ROW_SPLIT_RE = re.compile(r'<tr[^>]*bgcolor="#ffffff"[^>]*>', re.IGNORECASE)

@@ -14,6 +14,8 @@ PORTS: list[PortConfig] = [
     # 서해권 (10곳)
     {"id": "incheon", "name": "인천(연안부두)", "region": "서해권", "khoa_obs_code": "DT_0001", "lat": 37.452, "lon": 126.592},
     {"id": "yeongheung", "name": "영흥도(진두항)", "region": "서해권", "khoa_obs_code": "DT_0043", "lat": 37.239, "lon": 126.429},
+    {"id": "jeongok", "name": "화성(전곡항)", "region": "서해권", "khoa_obs_code": "DT_0002", "lat": 37.186, "lon": 126.651},
+    {"id": "gungpyeong", "name": "화성(궁평항)", "region": "서해권", "khoa_obs_code": "DT_0002", "lat": 37.116, "lon": 126.678},
     {"id": "tando", "name": "대부도(탄도항)", "region": "서해권", "khoa_obs_code": "DT_0002", "lat": 37.189, "lon": 126.647},
     {"id": "sinjindo", "name": "태안(신진도)", "region": "서해권", "khoa_obs_code": "DT_0067", "lat": 36.680, "lon": 126.133},
     {"id": "anmyeondo", "name": "안면도(영목항)", "region": "서해권", "khoa_obs_code": "DT_0025", "lat": 36.398, "lon": 126.426},
@@ -39,8 +41,10 @@ PORTS: list[PortConfig] = [
     {"id": "uljin", "name": "울진(후포항)", "region": "동해권", "khoa_obs_code": "DT_0011", "lat": 36.678, "lon": 129.453},
     {"id": "gangneung", "name": "강릉(주문진항)", "region": "동해권", "khoa_obs_code": "DT_0006", "lat": 37.892, "lon": 128.829},
     {"id": "sokcho", "name": "속초항", "region": "동해권", "khoa_obs_code": "DT_0012", "lat": 38.207, "lon": 128.594},
-    # 제주권 (3곳)
+    # 제주권 (5곳)
     {"id": "jeju", "name": "제주항", "region": "제주권", "khoa_obs_code": "DT_0004", "lat": 33.527, "lon": 126.543},
+    {"id": "aewol", "name": "제주(애월항)", "region": "제주권", "khoa_obs_code": "DT_0004", "lat": 33.466, "lon": 126.329},
+    {"id": "sinchang", "name": "제주(신창항)", "region": "제주권", "khoa_obs_code": "DT_0004", "lat": 33.344, "lon": 126.173},
     {"id": "seogwipo", "name": "서귀포항", "region": "제주권", "khoa_obs_code": "DT_0010", "lat": 33.240, "lon": 126.562},
     {"id": "seongsan", "name": "성산포항", "region": "제주권", "khoa_obs_code": "DT_0022", "lat": 33.475, "lon": 126.928},
 ]

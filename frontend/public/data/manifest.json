@@ -13,6 +13,16 @@
       "region": "서해권"
     },
     {
+      "id": "jeongok",
+      "name": "화성(전곡항)",
+      "region": "서해권"
+    },
+    {
+      "id": "gungpyeong",
+      "name": "화성(궁평항)",
+      "region": "서해권"
+    },
+    {
       "id": "tando",
       "name": "대부도(탄도항)",
       "region": "서해권"
@@ -130,6 +140,16 @@
     {
       "id": "jeju",
       "name": "제주항",
+      "region": "제주권"
+    },
+    {
+      "id": "aewol",
+      "name": "제주(애월항)",
+      "region": "제주권"
+    },
+    {
+      "id": "sinchang",
+      "name": "제주(신창항)",
       "region": "제주권"
     },
     {
