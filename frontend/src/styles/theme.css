@@ -461,6 +461,9 @@ button, select, input {
   background: var(--closed-red);
   padding: 1px 6px;
   border-radius: 999px;
+  max-width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
 }
 
 .tag-closed-end {
@@ -470,6 +473,9 @@ button, select, input {
   background: var(--open-green);
   padding: 1px 6px;
   border-radius: 999px;
+  max-width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
 }
 
 .tag-suit {
@@ -477,6 +483,9 @@ button, select, input {
   font-weight: 800;
   padding: 1px 6px;
   border-radius: 999px;
+  max-width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
 }
 
 .tag-suit.best { background: #16a34a; color: #fff; }
@@ -631,8 +640,8 @@ button, select, input {
     font-size: 15px;
   }
   .day-lunar {
-    font-size: 8.5px;
-    letter-spacing: -0.04em;
+    font-size: 8px;
+    letter-spacing: -0.05em;
   }
   .tide-badge-wrap {
     font-size: 11px;
