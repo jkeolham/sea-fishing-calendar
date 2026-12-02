@@ -1,0 +1,158 @@
+import { useState } from "react";
+import { CalendarGrid } from "./components/CalendarGrid";
+import { CalendarHeader } from "./components/CalendarHeader";
+import { DayDetailPanel } from "./components/DayDetailPanel";
+import { TopControlBar, type AppView } from "./components/TopControlBar";
+import { useCalendarData, useManifest } from "./hooks/useCalendarData";
+import type { DayData } from "./types/calendar";
+import { ClosedSeasonView } from "./views/ClosedSeasonView";
+import { TideMatrixView } from "./views/TideMatrixView";
+
+export default function App() {
+  const now = new Date();
+  const initialYear = Math.min(2030, Math.max(2025, now.getFullYear()));
+  const initialMonth = now.getMonth() + 1;
+
+  const { manifest, error: manifestError } = useManifest();
+  const [portId, setPortId] = useState("boryeong");
+  const [year, setYear] = useState(initialYear);
+  const [month, setMonth] = useState(initialMonth);
+  const [view, setView] = useState<AppView>("calendar");
+  const [selectedSpeciesId, setSelectedSpeciesId] = useState<string | null>(null);
+  const [selectedDay, setSelectedDay] = useState<DayData | null>(null);
+
+  const { data, loading, error, reload } = useCalendarData(portId, year, month);
+
+  const ports = manifest?.ports || [{ id: "boryeong", name: "보령(대천항)", region: "서해권" }];
+  const species = manifest?.species || [];
+  const minYear = manifest?.start_year || 2025;
+  const maxYear = manifest?.end_year || 2030;
+
+  const selectedSpecies = species.find((s) => s.id === selectedSpeciesId) || null;
+
+  const handlePrevMonth = () => {
+    if (year <= minYear && month <= 1) return;
+    if (month === 1) {
+      setYear((y) => y - 1);
+      setMonth(12);
+    } else {
+      setMonth((m) => m - 1);
+    }
+  };
+
+  const handleNextMonth = () => {
+    if (year >= maxYear && month >= 12) return;
+    if (month === 12) {
+      setYear((y) => y + 1);
+      setMonth(1);
+    } else {
+      setMonth((m) => m + 1);
+    }
+  };
+
+  const handleToday = () => {
+    const t = new Date();
+    setYear(Math.min(maxYear, Math.max(minYear, t.getFullYear())));
+    setMonth(t.getMonth() + 1);
+  };
+
+  const toggleSpecies = (id: string) => {
+    setSelectedSpeciesId((prev) => (prev === id ? null : id));
+  };
+
+  return (
+    <div className="app-shell">
+      <div className="container">
+        <TopControlBar
+          ports={ports}
+          portId={portId}
+          onChangePort={setPortId}
+          year={year}
+          month={month}
+          minYear={minYear}
+          maxYear={maxYear}
+          onPrevMonth={handlePrevMonth}
+          onNextMonth={handleNextMonth}
+          onToday={handleToday}
+          view={view}
+          onChangeView={setView}
+          species={species}
+          selectedSpeciesId={selectedSpeciesId}
+          onChangeSpecies={setSelectedSpeciesId}
+        />
+
+        {manifestError && (
+          <div className="est-banner" style={{ marginBottom: 12 }}>
+            매니페스트 로드 오류: {manifestError}
+          </div>
+        )}
+
+        {view === "calendar" && (
+          <>
+            {loading && (
+              <div className="appendix-card" style={{ textAlign: "center", padding: 48 }}>
+                조석 데이터를 불러오는 중...
+              </div>
+            )}
+
+            {error && !loading && (
+              <div className="appendix-card" style={{ textAlign: "center", padding: 48 }}>
+                <p style={{ color: "#fb7185", marginBottom: 12 }}>{error}</p>
+                <button type="button" className="navy-btn" onClick={reload}>
+                  다시 시도
+                </button>
+              </div>
+            )}
+
+            {data && !loading && (
+              <>
+                <CalendarHeader
+                  data={data}
+                  species={species}
+                  selectedSpeciesId={selectedSpeciesId}
+                  onToggleSpecies={toggleSpecies}
+                />
+                <CalendarGrid
+                  year={data.year}
+                  month={data.month}
+                  days={data.days}
+                  selectedSpecies={selectedSpecies}
+                  onSelectDay={setSelectedDay}
+                />
+                <footer style={{ marginTop: 14, fontSize: 11, color: "#94a3b8", display: "flex", justifyContent: "space-between", flexWrap: "wrap", gap: 8 }}>
+                  <span>
+                    ▲ 만조(들물 끝) · ▼ 간조(날물 끝) · 칸 안: 시각 / (조위 cm) / 직전 대비 고저차(cm) · 막대 = 월 내 상대 조류세기(%)
+                  </span>
+                  <span>조석 기준: 바다타임(badatime.com) · 2028~2030년은 천문 조석 모델 추정치 포함</span>
+                </footer>
+              </>
+            )}
+          </>
+        )}
+
+        {view === "matrix" && (
+          <TideMatrixView
+            species={species}
+            onSelectSpecies={(id) => {
+              setSelectedSpeciesId(id);
+              setView("calendar");
+            }}
+          />
+        )}
+
+        {view === "closed" && <ClosedSeasonView species={species} />}
+
+        {selectedDay && data && (
+          <DayDetailPanel
+            day={selectedDay}
+            month={data.month}
+            portName={data.port.name}
+            species={species}
+            onClose={() => setSelectedDay(null)}
+            onSelectSpecies={(id) => setSelectedSpeciesId(id)}
+          />
+        )}
+      </div>
+    </div>
+  );
+}
