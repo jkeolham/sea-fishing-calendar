@@ -1,6 +1,7 @@
 import { isSpeciesClosedOn } from "../data/species";
 import type { DayData, SpeciesConfig } from "../types/calendar";
 import { MoonIcon } from "./MoonIcon";
+import { TideCurveChart } from "./TideCurveChart";
 
 interface DayDetailPanelProps {
   day: DayData;
@@ -57,8 +58,9 @@ export function DayDetailPanel({
           </div>
         </div>
 
-        <h3 style={{ fontSize: 14, color: "#93c5fd", marginBottom: 8 }}>조석 타임테이블 (만·간조)</h3>
-        <div style={{ display: "grid", gap: 8, marginBottom: 18 }}>
+        <h3 style={{ fontSize: 14, color: "#93c5fd", marginBottom: 8 }}>조석 곡선 · 타임테이블 (만·간조)</h3>
+        <TideCurveChart tides={day.tides} />
+        <div style={{ display: "grid", gap: 6, marginBottom: 18 }}>
           {day.tides.map((t) => (
             <div
               key={t.datetime}
@@ -66,15 +68,16 @@ export function DayDetailPanel({
                 display: "flex",
                 justifyContent: "space-between",
                 alignItems: "center",
-                background: "#132642",
-                padding: "8px 12px",
+                background: "rgba(19, 38, 66, 0.65)",
+                padding: "7px 12px",
                 borderRadius: 8,
+                fontSize: 12.5,
               }}
             >
               <span style={{ fontWeight: 800, color: t.type === "high" ? "#fb7185" : "#60a5fa" }}>
                 {t.type === "high" ? "▲ 만조(들물 끝)" : "▼ 간조(날물 끝)"} · {t.time}
               </span>
-              <span style={{ fontSize: 13 }}>
+              <span>
                 {t.level_cm}cm{" "}
                 <strong style={{ color: t.type === "high" ? "#fda4af" : "#93c5fd" }}>
                   ({t.diff_cm === null ? "-" : t.diff_cm >= 0 ? `+${t.diff_cm}` : t.diff_cm}cm)

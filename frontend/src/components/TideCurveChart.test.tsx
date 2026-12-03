@@ -1,0 +1,44 @@
+import { describe, it, expect } from "vitest";
+import { render, screen } from "@testing-library/react";
+import { TideCurveChart, interpolateTideLevel } from "./TideCurveChart";
+import type { TidePoint } from "../types/calendar";
+
+const sampleTides: TidePoint[] = [
+  { datetime: "2026-12-05 06:25", time: "06:25", type: "low", level_cm: 130, diff_cm: -351 },
+  { datetime: "2026-12-05 12:31", time: "12:31", type: "high", level_cm: 521, diff_cm: 391 },
+  { datetime: "2026-12-05 19:08", time: "19:08", type: "low", level_cm: 172, diff_cm: -349 },
+];
+
+describe("TideCurveChart", () => {
+  it("interpolates exact levels at tide extrema and smooth midpoint", () => {
+    const lowMin = 6 * 60 + 25;
+    const highMin = 12 * 60 + 31;
+    expect(interpolateTideLevel(sampleTides, lowMin)).toBe(130);
+    expect(interpolateTideLevel(sampleTides, highMin)).toBe(521);
+
+    const midMin = Math.round((lowMin + highMin) / 2);
+    const midVal = interpolateTideLevel(sampleTides, midMin);
+    expect(midVal).toBeGreaterThan(300);
+    expect(midVal).toBeLessThan(350);
+
+    // 00:00 ~ 00:30 경계에서도 급격한 점프 없이 연속 보간
+    const m0 = interpolateTideLevel(sampleTides, 0);
+    const m15 = interpolateTideLevel(sampleTides, 15);
+    expect(Math.abs(m0 - m15)).toBeLessThan(30);
+  });
+
+  it("renders SVG tide curve, time labels, and daily tide range badge", () => {
+    const { container } = render(<TideCurveChart tides={sampleTides} />);
+    expect(container.querySelector("svg")).toBeInTheDocument();
+    expect(container.querySelectorAll("path").length).toBeGreaterThanOrEqual(2);
+    expect(screen.getAllByText("06:25").length).toBeGreaterThanOrEqual(2);
+    expect(screen.getAllByText("12:31").length).toBeGreaterThanOrEqual(2);
+    expect(screen.getAllByText("19:08").length).toBeGreaterThanOrEqual(2);
+    expect(screen.getByText("최대 조차 391cm")).toBeInTheDocument();
+  });
+
+  it("handles empty tides gracefully", () => {
+    render(<TideCurveChart tides={[]} />);
+    expect(screen.getByText("표시할 조석 데이터가 없습니다.")).toBeInTheDocument();
+  });
+});
