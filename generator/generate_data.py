@@ -58,7 +58,7 @@ BADATIME_AREA_IDS: dict[str, int] = {
 
 _ROW_SPLIT_RE = re.compile(r'<tr[^>]*bgcolor="#ffffff"[^>]*>', re.IGNORECASE)
 _DAY_RE = re.compile(r'<b>\s*(\d{1,2})\s*</b>|<td[^>]*>\s*(\d{1,2})\s*\(', re.DOTALL)
-_TIDE_ITEM_RE = re.compile(r'(\d{2}:\d{2})\s*\((\d+)\)\s*<font[^>]*>\s*([▲▼])')
+_TIDE_ITEM_RE = re.compile(r'(\d{2}:\d{2})\s*\((?:&nbsp;|\s)*(-?\d+)\)\s*<font[^>]*>\s*([▲▼])')
 
 
 def parse_badatime_month_html(html: str, year: int, month: int) -> dict[str, list[dict]]:
