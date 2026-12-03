@@ -53,6 +53,7 @@ describe("TideCurveChart", () => {
       ],
     };
     render(<TideCurveChart tides={sampleTides} weatherDay={weatherDay} />);
+    expect(screen.getByTestId("tide-scroll-container")).toBeInTheDocument();
     expect(screen.getByText(/수온 11\.6°C/)).toBeInTheDocument();
     expect(screen.getByText(/최대 6\.1m\/s/)).toBeInTheDocument();
     expect(screen.getByText(/파고 0\.8m/)).toBeInTheDocument();

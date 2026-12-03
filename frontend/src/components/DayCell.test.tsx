@@ -89,7 +89,7 @@ describe("DayCell", () => {
     expect(screen.queryByText("성탄절")).not.toBeInTheDocument();
   });
 
-  it("renders weather icon, wind speed, and wave height badge when weatherDay is provided", () => {
+  it("renders only weather icon and wind speed badge when weatherDay is provided", () => {
     render(
       <DayCell
         day={sampleDay}
@@ -105,6 +105,7 @@ describe("DayCell", () => {
         onSelect={() => {}}
       />
     );
-    expect(screen.getByText(/☀️ 5\.4m\/s · 0\.7m/)).toBeInTheDocument();
+    expect(screen.getByText("☀️ 5.4m/s")).toBeInTheDocument();
+    expect(screen.queryByText(/0\.7m/)).not.toBeInTheDocument();
   });
 });

@@ -90,7 +90,6 @@ export function DayCell({ day, month, weekday, selectedSpecies, weatherDay, onSe
             return (
               <span className={`tag-weather ${maxW >= 9 ? "warn" : ""}`} title={`풍속 최대 ${maxW.toFixed(1)}m/s · 기온 ${Math.round(midday.temp_c)}°C`}>
                 {weatherIcon(midday.weather_code)} {maxW.toFixed(1)}m/s
-                {midday.wave_height_m !== null ? ` · ${midday.wave_height_m.toFixed(1)}m` : ""}
               </span>
             );
           })()}
