@@ -41,8 +41,8 @@ const mockMonth = {
       date: "2026-12-01",
       day: 1,
       lunar: "10.23",
-      tide_name: "4물",
-      tide_key: "4",
+      tide_name: "조금",
+      tide_key: "jogeum",
       current_pct: 45,
       moon_phase: 0.72,
       moon_event: null,
@@ -53,11 +53,25 @@ const mockMonth = {
         { datetime: "2026-12-01 06:59", time: "06:59", type: "high", level_cm: 211, diff_cm: 119 },
       ],
     },
+    {
+      date: "2026-12-02",
+      day: 2,
+      lunar: "10.24",
+      tide_name: "무시",
+      tide_key: "musi",
+      current_pct: 50,
+      moon_phase: 0.75,
+      moon_event: null,
+      holidays: [],
+      closed_events: [],
+      tides: [],
+    },
   ],
 };
 
 describe("App integration", () => {
   beforeEach(() => {
+    localStorage.clear();
     vi.restoreAllMocks();
     vi.spyOn(globalThis, "fetch").mockImplementation((input) => {
       const url = String(input);
@@ -78,7 +92,7 @@ describe("App integration", () => {
 
     fireEvent.click(screen.getByText("음 10.23").closest("button")!);
     expect(screen.getByRole("dialog", { name: "날짜 상세 정보" })).toBeInTheDocument();
-    expect(screen.getByText("들물·날물 초입")).toBeInTheDocument();
+    expect(screen.getByText("만조 전후")).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole("button", { name: "닫기" }));
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
@@ -91,5 +105,17 @@ describe("App integration", () => {
     fireEvent.change(screen.getByPlaceholderText("어종명 검색..."), { target: { value: "쭈꾸미" } });
     expect(screen.getByText("5/11~8/31")).toBeInTheDocument();
     expect(screen.queryByText("금지체장 35cm↓")).not.toBeInTheDocument();
+  });
+
+  it("defaults to 7-sari and switches to 8-sari on toggle", async () => {
+    render(<App />);
+    await waitFor(() => expect(screen.getByText("무시")).toBeInTheDocument());
+
+    fireEvent.click(screen.getByRole("button", { name: "8물 사리" }));
+    expect(screen.queryByText("무시")).not.toBeInTheDocument();
+    expect(screen.getByText("1물")).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "7물 사리" }));
+    expect(screen.getByText("무시")).toBeInTheDocument();
   });
 });

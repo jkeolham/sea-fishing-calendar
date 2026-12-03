@@ -1,18 +1,20 @@
 import { TIDE_COLUMNS } from "../data/species";
+import type { TideSystem } from "../data/tideSystem";
 import type { SpeciesConfig } from "../types/calendar";
 
 interface TideMatrixViewProps {
   species: SpeciesConfig[];
+  tideSystem?: TideSystem;
   onSelectSpecies: (id: string) => void;
 }
 
-export function TideMatrixView({ species, onSelectSpecies }: TideMatrixViewProps) {
+export function TideMatrixView({ species, tideSystem = "7sari", onSelectSpecies }: TideMatrixViewProps) {
   return (
     <section className="appendix-card">
       <div style={{ marginBottom: 12 }}>
         <h2 style={{ margin: 0, fontSize: 18 }}>어종별 낚시하기 좋은 물때 매트릭스</h2>
         <p style={{ margin: "4px 0 0", fontSize: 12, color: "#94a3b8" }}>
-          서해·남해식 물때(조금~14물) 기준 · ◎ 최적 / ○ 좋음 / △ 보통 · 어종을 클릭하면 달력 필터로 이동합니다.
+          {tideSystem === "7sari" ? "7물 사리(바다타임 표준 · 조금→무시→1물)" : "8물 사리(서해식 · 조금→1물~14물)"} 기준 · ◎ 최적 / ○ 좋음 / △ 보통 · 어종을 클릭하면 달력 필터로 이동합니다.
         </p>
       </div>
 
@@ -20,9 +22,10 @@ export function TideMatrixView({ species, onSelectSpecies }: TideMatrixViewProps
         <thead>
           <tr>
             <th className="left">어종</th>
-            {TIDE_COLUMNS.map((col) => (
-              <th key={col.key}>{col.label}</th>
-            ))}
+            {TIDE_COLUMNS.map((col) => {
+              const label = col.key === "musi" ? (tideSystem === "7sari" ? "무시" : "14물") : col.label;
+              return <th key={col.key}>{label}</th>;
+            })}
             <th className="left">권장 시간대</th>
           </tr>
         </thead>

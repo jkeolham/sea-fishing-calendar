@@ -1,3 +1,4 @@
+import type { TideSystem } from "../data/tideSystem";
 import type { PortInfo, SpeciesConfig } from "../types/calendar";
 
 export type AppView = "calendar" | "matrix" | "closed";
@@ -18,6 +19,8 @@ interface TopControlBarProps {
   species: SpeciesConfig[];
   selectedSpeciesId: string | null;
   onChangeSpecies: (id: string | null) => void;
+  tideSystem: TideSystem;
+  onChangeTideSystem: (sys: TideSystem) => void;
 }
 
 export function TopControlBar({
@@ -36,6 +39,8 @@ export function TopControlBar({
   species,
   selectedSpeciesId,
   onChangeSpecies,
+  tideSystem,
+  onChangeTideSystem,
 }: TopControlBarProps) {
   const isAtMin = year <= minYear && month <= 1;
   const isAtMax = year >= maxYear && month >= 12;
@@ -97,6 +102,30 @@ export function TopControlBar({
       </div>
 
       <div className="top-bar-group">
+        <div
+          className="tide-system-toggle"
+          role="group"
+          aria-label="물때 기준 선택"
+          title="7물 사리: 바다타임 표준(조금→무시→1물) / 8물 사리: 서해 8물(조금→1물)"
+        >
+          <button
+            type="button"
+            className={`tide-sys-btn ${tideSystem === "7sari" ? "active-7" : ""}`}
+            onClick={() => onChangeTideSystem("7sari")}
+            aria-pressed={tideSystem === "7sari"}
+          >
+            7물 사리
+          </button>
+          <button
+            type="button"
+            className={`tide-sys-btn ${tideSystem === "8sari" ? "active-8" : ""}`}
+            onClick={() => onChangeTideSystem("8sari")}
+            aria-pressed={tideSystem === "8sari"}
+          >
+            8물 사리
+          </button>
+        </div>
+
         <button
           type="button"
           className={`navy-btn ${view === "calendar" ? "active" : ""}`}

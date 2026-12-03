@@ -1,9 +1,10 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { CalendarGrid } from "./components/CalendarGrid";
 import { CalendarHeader } from "./components/CalendarHeader";
 import { DayDetailPanel } from "./components/DayDetailPanel";
 import { SpeciesDashboard } from "./components/SpeciesDashboard";
 import { TopControlBar, type AppView } from "./components/TopControlBar";
+import { applyTideSystem, type TideSystem } from "./data/tideSystem";
 import { useCalendarData, useManifest } from "./hooks/useCalendarData";
 import type { DayData } from "./types/calendar";
 import { ClosedSeasonView } from "./views/ClosedSeasonView";
@@ -21,8 +22,26 @@ export default function App() {
   const [view, setView] = useState<AppView>("calendar");
   const [selectedSpeciesId, setSelectedSpeciesId] = useState<string | null>(null);
   const [selectedDay, setSelectedDay] = useState<DayData | null>(null);
+  const [tideSystem, setTideSystem] = useState<TideSystem>(() => {
+    try {
+      const saved = localStorage.getItem("tide_system");
+      return saved === "8sari" ? "8sari" : "7sari";
+    } catch {
+      return "7sari";
+    }
+  });
 
-  const { data, loading, error, reload } = useCalendarData(portId, year, month);
+  const handleChangeTideSystem = (sys: TideSystem) => {
+    setTideSystem(sys);
+    try {
+      localStorage.setItem("tide_system", sys);
+    } catch {
+      // ignore storage errors
+    }
+  };
+
+  const { data: rawData, loading, error, reload } = useCalendarData(portId, year, month);
+  const data = useMemo(() => (rawData ? applyTideSystem(rawData, tideSystem) : null), [rawData, tideSystem]);
 
   const ports = manifest?.ports || [{ id: "boryeong", name: "보령(대천항)", region: "서해권" }];
   const species = manifest?.species || [];
@@ -80,6 +99,8 @@ export default function App() {
           species={species}
           selectedSpeciesId={selectedSpeciesId}
           onChangeSpecies={setSelectedSpeciesId}
+          tideSystem={tideSystem}
+          onChangeTideSystem={handleChangeTideSystem}
         />
 
         {manifestError && (
@@ -141,6 +162,7 @@ export default function App() {
         {view === "matrix" && (
           <TideMatrixView
             species={species}
+            tideSystem={tideSystem}
             onSelectSpecies={(id) => {
               setSelectedSpeciesId(id);
               setView("calendar");

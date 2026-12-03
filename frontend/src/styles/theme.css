@@ -104,6 +104,37 @@ button, select, input {
   font-weight: 700;
 }
 
+.tide-system-toggle {
+  display: inline-flex;
+  background: var(--navy-950);
+  border: 1px solid rgba(148, 163, 184, 0.28);
+  border-radius: 999px;
+  padding: 2px;
+  gap: 2px;
+}
+
+.tide-sys-btn {
+  background: transparent;
+  color: #94a3b8;
+  border: none;
+  border-radius: 999px;
+  padding: 5px 10px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+}
+
+.tide-sys-btn.active-7 {
+  background: var(--teal-500);
+  color: #ffffff;
+}
+
+.tide-sys-btn.active-8 {
+  background: var(--gold-400);
+  color: #0b192c;
+}
+
 .month-label {
   font-weight: 700;
   font-size: 15px;
