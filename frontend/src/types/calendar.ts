@@ -30,6 +30,23 @@ export interface PortInfo {
   id: string;
   name: string;
   region: string;
+  lat?: number;
+  lon?: number;
+}
+
+export interface HourlyWeather {
+  hour: number;
+  wind_speed_ms: number;
+  wind_dir_deg: number;
+  temp_c: number;
+  weather_code: number;
+  wave_height_m: number | null;
+  water_temp_c: number | null;
+}
+
+export interface DayWeather {
+  date: string;
+  hours: HourlyWeather[];
 }
 
 export interface CalendarMonthData {

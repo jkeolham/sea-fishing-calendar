@@ -1,8 +1,11 @@
 import { useState } from "react";
-import type { TidePoint } from "../types/calendar";
+import { compassLabel, weatherIcon, windArrowRotation } from "../hooks/useMarineWeather";
+import type { DayWeather, HourlyWeather, TidePoint } from "../types/calendar";
 
 interface TideCurveChartProps {
   tides: TidePoint[];
+  weatherDay?: DayWeather | null;
+  weatherLoading?: boolean;
 }
 
 function toMinutes(timeStr: string): number {
@@ -22,7 +25,6 @@ export function interpolateTideLevel(tides: TidePoint[], minute: number): number
   if (tides.length === 1) return tides[0].level_cm;
 
   const pts = tides.map((t) => ({ min: toMinutes(t.time), level: t.level_cm }));
-  // 00:00 이전 및 24:00 이후 외삽점 추가 (반일주조 약 372분 주기 반영)
   const first = pts[0];
   const second = pts[1];
   const last = pts[pts.length - 1];
@@ -52,7 +54,15 @@ export function interpolateTideLevel(tides: TidePoint[], minute: number): number
   return pts[pts.length - 1].level;
 }
 
-export function TideCurveChart({ tides }: TideCurveChartProps) {
+function findNearestHour(hours: HourlyWeather[], minute: number): HourlyWeather | null {
+  if (!hours.length) return null;
+  const targetH = Math.round(minute / 60);
+  return hours.reduce((best, cur) =>
+    Math.abs(cur.hour - targetH) < Math.abs(best.hour - targetH) ? cur : best
+  );
+}
+
+export function TideCurveChart({ tides, weatherDay, weatherLoading }: TideCurveChartProps) {
   const [hoverMin, setHoverMin] = useState<number | null>(null);
 
   if (tides.length === 0) {
@@ -84,7 +94,6 @@ export function TideCurveChart({ tides }: TideCurveChartProps) {
   const xOf = (min: number) => padL + (min / 1440) * plotW;
   const yOf = (lvl: number) => padT + plotH - (Math.max(0, Math.min(yMax, lvl)) / yMax) * plotH;
 
-  // 15분 간격으로 부드러운 사인파 경로 생성
   const curvePts: Array<{ x: number; y: number }> = [];
   for (let m = 0; m <= 1440; m += 15) {
     curvePts.push({ x: xOf(m), y: yOf(interpolateTideLevel(tides, m)) });
@@ -103,12 +112,32 @@ export function TideCurveChart({ tides }: TideCurveChartProps) {
   };
 
   const hoverLevel = hoverMin !== null ? interpolateTideLevel(tides, hoverMin) : null;
+  const hoverWeather = hoverMin !== null && weatherDay ? findNearestHour(weatherDay.hours, hoverMin) : null;
   const hoverX = hoverMin !== null ? xOf(hoverMin) : 0;
   const hoverY = hoverLevel !== null ? yOf(hoverLevel) : 0;
 
+  // 그래프 상단 시간대별(3~4시간 간격) 바다날씨 스트립 (최대 6슬롯)
+  const slotHours = weatherDay
+    ? weatherDay.hours.filter((h) => h.hour % 3 === 0).slice(0, 8)
+    : [];
+  const displaySlots =
+    slotHours.length > 0
+      ? slotHours.filter((_, idx) => slotHours.length <= 6 || idx % 2 === 0 || idx === slotHours.length - 1).slice(0, 6)
+      : weatherDay?.hours.slice(0, 6) || [];
+
+  const maxWind = weatherDay?.hours.length
+    ? Math.max(...weatherDay.hours.map((h) => h.wind_speed_ms))
+    : null;
+  const waveVals = (weatherDay?.hours || []).map((h) => h.wave_height_m).filter((v): v is number => v !== null);
+  const maxWave = waveVals.length ? Math.max(...waveVals) : null;
+  const waterVals = (weatherDay?.hours || []).map((h) => h.water_temp_c).filter((v): v is number => v !== null);
+  const avgWater = waterVals.length
+    ? (waterVals.reduce((a, b) => a + b, 0) / waterVals.length).toFixed(1)
+    : null;
+
   return (
     <div style={{ background: "#132642", borderRadius: 12, padding: "12px 10px", marginBottom: 16 }}>
-      {/* 상단 4열 요약 */}
+      {/* 상단 만·간조 4열 요약 */}
       <div
         style={{
           display: "grid",
@@ -128,6 +157,50 @@ export function TideCurveChart({ tides }: TideCurveChartProps) {
           </div>
         ))}
       </div>
+
+      {/* 시간대별 바다날씨 스트립 (그래프 X축과 시간 연동) */}
+      {weatherLoading && (
+        <div style={{ fontSize: 11, color: "#94a3b8", textAlign: "center", padding: "4px 0" }}>
+          바다날씨 예보 불러오는 중...
+        </div>
+      )}
+      {displaySlots.length > 0 && (
+        <div
+          style={{
+            display: "grid",
+            gridTemplateColumns: `repeat(${displaySlots.length}, minmax(0, 1fr))`,
+            gap: 4,
+            background: "rgba(7, 18, 34, 0.4)",
+            borderRadius: 8,
+            padding: "6px 4px",
+            marginBottom: 6,
+            textAlign: "center",
+          }}
+        >
+          {displaySlots.map((h) => (
+            <div key={h.hour} style={{ lineHeight: 1.25 }}>
+              <div style={{ fontSize: 10, color: "#93c5fd", fontWeight: 700 }}>
+                {String(h.hour).padStart(2, "0")}시
+              </div>
+              <div style={{ fontSize: 13 }}>
+                {weatherIcon(h.weather_code)}{" "}
+                <span style={{ fontSize: 10.5, fontWeight: 700, color: "#f8fafc" }}>
+                  {Math.round(h.temp_c)}°
+                </span>
+              </div>
+              <div style={{ fontSize: 10, color: h.wind_speed_ms >= 9 ? "#fb7185" : "#cbd5e1", fontWeight: 700 }}>
+                <span style={{ display: "inline-block", transform: `rotate(${windArrowRotation(h.wind_dir_deg)}deg)` }}>
+                  ↑
+                </span>{" "}
+                {h.wind_speed_ms.toFixed(1)}
+              </div>
+              {h.wave_height_m !== null && (
+                <div style={{ fontSize: 9.5, color: "#7dd3fc" }}>{h.wave_height_m.toFixed(1)}m</div>
+              )}
+            </div>
+          ))}
+        </div>
+      )}
 
       {/* SVG 사인파 조석 곡선 */}
       <svg
@@ -181,41 +254,72 @@ export function TideCurveChart({ tides }: TideCurveChartProps) {
             <line x1={hoverX} y1={padT} x2={hoverX} y2={padT + plotH} stroke="#fbbf24" strokeDasharray="2 2" />
             <circle cx={hoverX} cy={hoverY} r="4.5" fill="#fbbf24" stroke="#0b192c" strokeWidth="1.5" />
             <rect
-              x={Math.min(W - 86, Math.max(padL, hoverX - 40))}
+              x={Math.min(W - 148, Math.max(padL, hoverX - 72))}
               y={Math.max(2, hoverY - 24)}
-              width="82"
+              width={hoverWeather ? "144" : "86"}
               height="18"
               rx="6"
               fill="#0284c7"
             />
             <text
-              x={Math.min(W - 45, Math.max(padL + 41, hoverX + 1))}
+              x={Math.min(W - 76, Math.max(padL + 72, hoverX))}
               y={Math.max(14, hoverY - 12)}
               textAnchor="middle"
-              fontSize="9.5"
+              fontSize="9"
               fontWeight="800"
               fill="#ffffff"
             >
               {formatMinutes(hoverMin)} {hoverLevel}cm
+              {hoverWeather
+                ? ` · ${Math.round(hoverWeather.temp_c)}° ${compassLabel(hoverWeather.wind_dir_deg)} ${hoverWeather.wind_speed_ms.toFixed(1)}m/s`
+                : ""}
             </text>
           </g>
         )}
       </svg>
 
-      {/* 하단 최대 조차 뱃지 */}
-      <div style={{ display: "flex", justifyContent: "center", marginTop: 6 }}>
+      {/* 하단 요약 뱃지들 */}
+      <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "center", gap: 6, marginTop: 8 }}>
         <span
           style={{
             background: "#9a3412",
             color: "#ffedd5",
-            fontSize: 11.5,
+            fontSize: 11,
             fontWeight: 800,
-            padding: "4px 14px",
+            padding: "4px 12px",
             borderRadius: 999,
           }}
         >
           최대 조차 {spread}cm
         </span>
+        {maxWind !== null && (
+          <span
+            style={{
+              background: maxWind >= 9 ? "#9f1239" : "#1e3a5f",
+              color: "#e2e8f0",
+              fontSize: 11,
+              fontWeight: 700,
+              padding: "4px 10px",
+              borderRadius: 999,
+            }}
+          >
+            💨 최대 {maxWind.toFixed(1)}m/s{maxWave !== null ? ` · 파고 ${maxWave.toFixed(1)}m` : ""}
+          </span>
+        )}
+        {avgWater !== null && (
+          <span
+            style={{
+              background: "#0f766e",
+              color: "#ccfbf1",
+              fontSize: 11,
+              fontWeight: 700,
+              padding: "4px 10px",
+              borderRadius: 999,
+            }}
+          >
+            🌊 수온 {avgWater}°C
+          </span>
+        )}
       </div>
     </div>
   );

@@ -523,6 +523,23 @@ button, select, input {
 .tag-suit.good { background: #0284c7; color: #fff; }
 .tag-suit.closed { background: #e11d48; color: #fff; }
 
+.tag-weather {
+  font-size: 10px;
+  font-weight: 700;
+  color: #0369a1;
+  background: #e0f2fe;
+  padding: 1px 5px;
+  border-radius: 999px;
+  max-width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.tag-weather.warn {
+  color: #be123c;
+  background: #ffe4e6;
+}
+
 .day-tides {
   border-top: 1px dashed #cbd5e1;
   padding-top: 7px;

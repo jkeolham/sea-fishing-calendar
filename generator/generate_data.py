@@ -277,7 +277,7 @@ def generate_all(start_year: int, end_year: int, out_dir: str, db_path: str) -> 
         "start_year": start_year,
         "end_year": end_year,
         "ports": [
-            {"id": p["id"], "name": p["name"], "region": p["region"]}
+            {"id": p["id"], "name": p["name"], "region": p["region"], "lat": p["lat"], "lon": p["lon"]}
             for p in PORTS
         ],
         "species": SPECIES,

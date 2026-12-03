@@ -6,6 +6,7 @@ import { SpeciesDashboard } from "./components/SpeciesDashboard";
 import { TopControlBar, type AppView } from "./components/TopControlBar";
 import { applyTideSystem, type TideSystem } from "./data/tideSystem";
 import { useCalendarData, useManifest } from "./hooks/useCalendarData";
+import { usePortWeatherMap } from "./hooks/useMarineWeather";
 import type { DayData } from "./types/calendar";
 import { ClosedSeasonView } from "./views/ClosedSeasonView";
 import { TideMatrixView } from "./views/TideMatrixView";
@@ -43,7 +44,9 @@ export default function App() {
   const { data: rawData, loading, error, reload } = useCalendarData(portId, year, month);
   const data = useMemo(() => (rawData ? applyTideSystem(rawData, tideSystem) : null), [rawData, tideSystem]);
 
-  const ports = manifest?.ports || [{ id: "boryeong", name: "보령(대천항)", region: "서해권" }];
+  const ports = manifest?.ports || [{ id: "boryeong", name: "보령(대천항)", region: "서해권", lat: 36.327, lon: 126.503 }];
+  const currentPort = ports.find((p) => p.id === portId) || ports[0];
+  const { weatherMap } = usePortWeatherMap(currentPort?.lat, currentPort?.lon);
   const species = manifest?.species || [];
   const minYear = manifest?.start_year || 2025;
   const maxYear = manifest?.end_year || 2030;
@@ -134,6 +137,7 @@ export default function App() {
                   month={data.month}
                   days={data.days}
                   selectedSpecies={selectedSpecies}
+                  weatherMap={weatherMap}
                   onSelectDay={setSelectedDay}
                 />
                 <section className="species-section-panel" aria-label="당월 금어기 및 금지체장 요약">
@@ -177,6 +181,8 @@ export default function App() {
             day={selectedDay}
             month={data.month}
             portName={data.port.name}
+            portLat={currentPort?.lat}
+            portLon={currentPort?.lon}
             species={species}
             onClose={() => setSelectedDay(null)}
             onSelectSpecies={(id) => setSelectedSpeciesId(id)}

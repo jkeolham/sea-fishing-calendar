@@ -1,4 +1,5 @@
 import { isSpeciesClosedOn } from "../data/species";
+import { useMarineWeather } from "../hooks/useMarineWeather";
 import type { DayData, SpeciesConfig } from "../types/calendar";
 import { MoonIcon } from "./MoonIcon";
 import { TideCurveChart } from "./TideCurveChart";
@@ -7,6 +8,8 @@ interface DayDetailPanelProps {
   day: DayData;
   month: number;
   portName: string;
+  portLat?: number;
+  portLon?: number;
   species: SpeciesConfig[];
   onClose: () => void;
   onSelectSpecies: (id: string) => void;
@@ -16,10 +19,13 @@ export function DayDetailPanel({
   day,
   month,
   portName,
+  portLat,
+  portLon,
   species,
   onClose,
   onSelectSpecies,
 }: DayDetailPanelProps) {
+  const { dayWeather, loading: weatherLoading } = useMarineWeather(portLat, portLon, day.date);
   const recommended = species.filter(
     (sp) => !isSpeciesClosedOn(sp, month, day.day) && sp.tide_suitability[day.tide_key] === "◎"
   );
@@ -58,8 +64,8 @@ export function DayDetailPanel({
           </div>
         </div>
 
-        <h3 style={{ fontSize: 14, color: "#93c5fd", marginBottom: 8 }}>조석 곡선 · 타임테이블 (만·간조)</h3>
-        <TideCurveChart tides={day.tides} />
+        <h3 style={{ fontSize: 14, color: "#93c5fd", marginBottom: 8 }}>조석 곡선 · 바다날씨 (만·간조)</h3>
+        <TideCurveChart tides={day.tides} weatherDay={dayWeather} weatherLoading={weatherLoading} />
         <div style={{ display: "grid", gap: 6, marginBottom: 18 }}>
           {day.tides.map((t) => (
             <div

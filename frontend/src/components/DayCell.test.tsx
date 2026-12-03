@@ -88,4 +88,23 @@ describe("DayCell", () => {
     expect(container.querySelector(".day-num")).toHaveClass("sun");
     expect(screen.queryByText("성탄절")).not.toBeInTheDocument();
   });
+
+  it("renders weather icon, wind speed, and wave height badge when weatherDay is provided", () => {
+    render(
+      <DayCell
+        day={sampleDay}
+        month={6}
+        weekday={3}
+        selectedSpecies={null}
+        weatherDay={{
+          date: "2027-06-16",
+          hours: [
+            { hour: 12, wind_speed_ms: 5.4, wind_dir_deg: 270, temp_c: 21, weather_code: 0, wave_height_m: 0.7, water_temp_c: 18 },
+          ],
+        }}
+        onSelect={() => {}}
+      />
+    );
+    expect(screen.getByText(/☀️ 5\.4m\/s · 0\.7m/)).toBeInTheDocument();
+  });
 });

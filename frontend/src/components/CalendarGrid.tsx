@@ -1,4 +1,4 @@
-import type { DayData, SpeciesConfig } from "../types/calendar";
+import type { DayData, DayWeather, SpeciesConfig } from "../types/calendar";
 import { DayCell } from "./DayCell";
 
 interface CalendarGridProps {
@@ -6,12 +6,13 @@ interface CalendarGridProps {
   month: number;
   days: DayData[];
   selectedSpecies: SpeciesConfig | null;
+  weatherMap?: Record<string, DayWeather>;
   onSelectDay: (day: DayData) => void;
 }
 
 const WEEKDAYS = ["일", "월", "화", "수", "목", "금", "토"];
 
-export function CalendarGrid({ year, month, days, selectedSpecies, onSelectDay }: CalendarGridProps) {
+export function CalendarGrid({ year, month, days, selectedSpecies, weatherMap, onSelectDay }: CalendarGridProps) {
   const firstDow = new Date(year, month - 1, 1).getDay();
   const leadingBlanks = Array.from({ length: firstDow });
 
@@ -38,6 +39,7 @@ export function CalendarGrid({ year, month, days, selectedSpecies, onSelectDay }
               month={month}
               weekday={weekday}
               selectedSpecies={selectedSpecies}
+              weatherDay={weatherMap?.[d.date] || null}
               onSelect={onSelectDay}
             />
           );

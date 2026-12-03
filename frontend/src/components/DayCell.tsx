@@ -1,5 +1,6 @@
 import { isSpeciesClosedOn } from "../data/species";
-import type { DayData, SpeciesConfig } from "../types/calendar";
+import { weatherIcon } from "../hooks/useMarineWeather";
+import type { DayData, DayWeather, SpeciesConfig } from "../types/calendar";
 import { MoonIcon } from "./MoonIcon";
 
 interface DayCellProps {
@@ -7,6 +8,7 @@ interface DayCellProps {
   month: number;
   weekday: number; // 0=Sun ... 6=Sat
   selectedSpecies: SpeciesConfig | null;
+  weatherDay?: DayWeather | null;
   onSelect: (day: DayData) => void;
 }
 
@@ -32,7 +34,7 @@ function getBarColor(pct: number): string {
   return "#7dd3fc";
 }
 
-export function DayCell({ day, month, weekday, selectedSpecies, onSelect }: DayCellProps) {
+export function DayCell({ day, month, weekday, selectedSpecies, weatherDay, onSelect }: DayCellProps) {
   let suitClass = "";
   let suitLabel: string | null = null;
   let suitKind: "best" | "good" | "closed" | null = null;
@@ -82,6 +84,16 @@ export function DayCell({ day, month, weekday, selectedSpecies, onSelect }: DayC
         </div>
 
         <div className="day-mid">
+          {weatherDay && weatherDay.hours.length > 0 && (() => {
+            const midday = weatherDay.hours.find((h) => h.hour === 12) || weatherDay.hours[Math.floor(weatherDay.hours.length / 2)];
+            const maxW = Math.max(...weatherDay.hours.map((h) => h.wind_speed_ms));
+            return (
+              <span className={`tag-weather ${maxW >= 9 ? "warn" : ""}`} title={`풍속 최대 ${maxW.toFixed(1)}m/s · 기온 ${Math.round(midday.temp_c)}°C`}>
+                {weatherIcon(midday.weather_code)} {maxW.toFixed(1)}m/s
+                {midday.wave_height_m !== null ? ` · ${midday.wave_height_m.toFixed(1)}m` : ""}
+              </span>
+            );
+          })()}
           {suitLabel && suitKind && <span className={`tag-suit ${suitKind}`}>{suitLabel}</span>}
           {day.closed_events.map((ce) => (
             <span
